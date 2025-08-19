@@ -18,19 +18,18 @@ class Settings(BaseSettings):
 
     kafka_brokers: str = "kafka:9092"
 
+    mongo_uri: str = "mongodb://mongo:27017"
+    mongo_db: str = "medicore"
+
+    fhir_base_url: str = "https://example-fhir-server/fhir"
+    fhir_oauth_token_url: str = "https://example-fhir-server/oauth2/token"
+    fhir_client_id: str = "replace-me"
+    fhir_client_secret: str = "replace-me"
+
+    otel_exporter_otlp_endpoint: str = "http://jaeger:4318"
+    otel_service_namespace: str = "medicore"
+
     class Config:
         env_file = ".env"
 
 settings = Settings()
-
-# --- Extended settings ---
-Settings.mongo_uri = "mongodb://mongo:27017"
-Settings.mongo_db = "medicore"
-
-Settings.fhir_base_url = "https://example-fhir-server/fhir"
-Settings.fhir_oauth_token_url = "https://example-fhir-server/oauth2/token"
-Settings.fhir_client_id = "replace-me"
-Settings.fhir_client_secret = "replace-me"
-
-Settings.otel_exporter_otlp_endpoint = "http://jaeger:4318"
-Settings.otel_service_namespace = "medicore"
