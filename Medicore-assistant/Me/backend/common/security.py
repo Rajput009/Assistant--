@@ -1,7 +1,12 @@
+import os
 from datetime import datetime, timedelta, timezone
-from jose import jwt
-from typing import Dict, Any
+from typing import Any, Dict, Optional
+
+from jose import JWTError, jwt
+
+from backend.common.jwks import JWKSFetcher
 from .config import settings
+
 
 def create_access_token(sub: str, roles: list[str] | None = None, expires_minutes: int = 60) -> str:
     now = datetime.now(timezone.utc)
@@ -13,30 +18,6 @@ def create_access_token(sub: str, roles: list[str] | None = None, expires_minute
     }
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_alg)
 
-
-from jose import JWTError, jwt
-from typing import Dict, Any, Optional
-from datetime import datetime, timezone
-from backend.common.config import settings
-
-# def verify_access_token_OLD(token: str) -> Dict[str, Any]:
-    try:
-        payload = jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_alg])
-        # basic expiry check handled by jwt library; but ensure 'sub' exists
-        sub = payload.get("sub")
-        if not sub:
-            raise JWTError("sub claim missing")
-        return payload
-    except JWTError as e:
-        raise
-
-
-from jose import JWTError, jwt
-from typing import Dict, Any
-from datetime import datetime, timezone
-from backend.common.config import settings
-from backend.common.jwks import JWKSFetcher
-import os
 
 _jwks_fetcher: JWKSFetcher | None = None
 

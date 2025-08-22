@@ -66,6 +66,7 @@ async def get_patient_protected(patient_id: str, user: User = Depends(get_curren
     except Exception as e:
         raise HTTPException(status_code=502, detail=str(e))
 
+from backend.common.cache import get_cached, set_cached, invalidate_cache
 
 # ----------------- Expanded FHIR Endpoints -----------------
 
