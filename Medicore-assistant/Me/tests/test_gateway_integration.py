@@ -16,7 +16,7 @@ def services():
     try:
         subprocess.run(["docker-compose", "-f", docker_compose_file, "up", "-d"], check=True)
         # Give services time to start
-        time.sleep(10)
+        time.sleep(20) # Increased sleep time
         yield
     finally:
         # Stop services
@@ -25,10 +25,9 @@ def services():
 
 def get_auth_token():
     """Gets a token from the auth service."""
-    # Use a dummy secret for the test token
-    from backend.common.security import create_access_token
-    with patch('backend.common.config.settings.jwt_secret', "test-secret"):
-        return create_access_token("testuser", ["clinician"])
+    response = requests.post("http://localhost:8089/login", json={"username": "testuser", "password": "password"})
+    response.raise_for_status()
+    return response.json()["access_token"]
 
 def test_gateway_health(services):
     response = requests.get("http://localhost:8088/health")
@@ -74,9 +73,7 @@ def test_cache_logic(services):
     assert response.status_code == 200
 
     # 5. The fhir server should not have been called again.
-    # This is hard to verify without mocking the fhir server's logs,
-    # but we can check that the cache was used by checking the 'fetched_at' time
-
+    # We can verify this by checking that the 'fetched_at' time has not changed.
     cur.execute("SELECT fetched_at FROM fhir_cache WHERE key LIKE 'Patient::name=new_patient%'")
     first_fetch_time = cur.fetchone()[0]
 
